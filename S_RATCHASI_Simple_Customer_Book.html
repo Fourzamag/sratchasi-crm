@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<title>สมุดลูกค้า ส.ราชสีห์</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f1;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Thai",sans-serif}.wrap{max-width:620px;margin:auto;padding:16px 13px 35px}.top{background:#191919;color:#e5c46c;padding:17px;border-radius:15px;margin-bottom:13px}.top h1{font-size:20px;margin:0}.top p{font-size:12px;color:#ddd;margin:3px 0 0}.card{background:white;border:1px solid #e3e3df;border-radius:14px;padding:15px;margin:12px 0}.card h2{font-size:16px;margin:0 0 12px}.field{margin:9px 0}label{display:block;font-size:12px;color:#555;margin-bottom:4px}input,textarea{width:100%;padding:12px;border:1px solid #d5d5d0;border-radius:9px;font:inherit;font-size:16px;background:#fff}textarea{min-height:55px}button{border:0;border-radius:9px;padding:12px 14px;background:#b9943d;color:#171717;font-weight:700;font-size:14px}button.gray{background:#ededeb;color:#222}button.red{background:#f5e5e3;color:#9b3027}.actions{display:flex;gap:8px}.actions button{flex:1}.search{margin-bottom:8px}.item{border:1px solid #e4e4df;border-radius:11px;padding:12px;margin:9px 0}.name{font-weight:750;font-size:16px}.detail{font-size:13px;color:#555;line-height:1.6;margin-top:4px}.item a{display:inline-block;margin-top:6px;color:#1765aa;font-size:13px}.itembuttons{display:flex;gap:7px;margin-top:9px}.itembuttons button{padding:8px 11px;font-size:12px}.muted{font-size:12px;color:#777;line-height:1.5}.count{font-size:12px;color:#777}.empty{text-align:center;padding:20px;color:#888;font-size:13px}.safe{background:#f8f4e8;border:1px solid #eadcb4;border-radius:10px;padding:11px;font-size:12px;line-height:1.6;color:#5d512e}
+</style></head>
+<body><main class="wrap">
+<header class="top"><h1>ส.ราชสีห์ | สมุดข้อมูลลูกค้า</h1><p>บันทึกง่าย • ค้นหาง่าย • เก็บข้อมูลในเครื่อง</p></header>
+<section class="card">
+<h2 id="heading">เพิ่มลูกค้า</h2>
+<form id="form">
+<div class="field"><label>ชื่อลูกค้า *</label><input id="name" required placeholder="ชื่อ-นามสกุล"></div>
+<div class="field"><label>เบอร์โทรศัพท์</label><input id="phone" type="tel" placeholder="เบอร์โทร"></div>
+<div class="field"><label>อำเภอ</label><input id="district" placeholder="อำเภอ"></div>
+<div class="field"><label>ตำบล</label><input id="subdistrict" placeholder="ตำบล"></div>
+<div class="field"><label>ลิงก์แผนที่ (ถ้ามี)</label><input id="map" type="url" placeholder="วาง Google Maps link"></div>
+<div class="actions"><button id="save">บันทึก</button><button type="button" class="gray" id="clear">ล้างช่อง</button></div>
+</form><p id="status" class="muted"></p>
+</section>
+<section class="card">
+<h2>ค้นหาลูกค้า</h2>
+<input class="search" id="search" placeholder="พิมพ์ชื่อ เบอร์ อำเภอ หรือตำบล">
+<div class="count" id="count"></div><div id="list"></div>
+</section>
+<section class="card">
+<h2>สำรองข้อมูล</h2>
+<div class="safe">เพื่อป้องกันข้อมูลหาย ให้กด “ดาวน์โหลดสำรอง” แล้วเก็บไฟล์ไว้ใน MacBook เป็นประจำ</div>
+<div class="actions" style="margin-top:10px"><button id="backup">ดาวน์โหลดสำรอง</button><label style="margin:0;flex:1"><input id="restore" type="file" accept=".json,application/json" hidden><button type="button" class="gray" style="width:100%" onclick="document.getElementById('restore').click()">กู้คืนไฟล์</button></label></div>
+<p class="muted">ข้อมูลอยู่ในเบราว์เซอร์ของ iPhone เครื่องนี้ ไม่ซิงก์กับ MacBook เอง ต้องใช้ไฟล์สำรองในการย้ายข้อมูล</p>
+</section>
+</main>
+<script>
+const DB='sratchasi_simple_customer_book',STORE='customers';let db,rows=[],editId=null;const $=id=>document.getElementById(id);
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function obj(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE)}
+function getAll(){return new Promise((ok,no)=>{let r=obj().getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function write(x,add=false){return new Promise((ok,no)=>{let r=(add?obj('readwrite').add(x):obj('readwrite').put(x));r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+function del(id){return new Promise((ok,no)=>{let r=obj('readwrite').delete(id);r.onsuccess=()=>ok();r.onerror=()=>no(r.error)})}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function v(k){return $(k).value.trim()}
+async function refresh(){rows=await getAll();render()}
+function render(){let q=$('search').value.toLowerCase();let a=rows.filter(x=>[x.name,x.phone,x.district,x.subdistrict].some(z=>(z||'').toLowerCase().includes(q)));$('count').textContent='ลูกค้าทั้งหมด '+rows.length+' รายการ · พบ '+a.length+' รายการ';$('list').innerHTML='';if(!a.length){$('list').innerHTML='<div class="empty">ไม่พบข้อมูลลูกค้า</div>';return}a.sort((x,y)=>x.name.localeCompare(y.name,'th')).forEach(x=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="name">${esc(x.name)}</div><div class="detail">${x.phone?'โทร: '+esc(x.phone)+'<br>':''}พื้นที่: ${esc(x.district||'-')} / ${esc(x.subdistrict||'-')}</div>${x.map?`<a href="${esc(x.map)}" target="_blank" rel="noopener">เปิดแผนที่</a>`:''}<div class="itembuttons"><button class="gray" data-edit="${x.id}">แก้ไข</button><button class="red" data-del="${x.id}">ลบ</button></div>`;$('list').appendChild(d)})}
+function clearForm(){editId=null;$('form').reset();$('heading').textContent='เพิ่มลูกค้า';$('save').textContent='บันทึก'}
+$('form').onsubmit=async e=>{e.preventDefault();let x={name:v('name'),phone:v('phone'),district:v('district'),subdistrict:v('subdistrict'),map:v('map'),updatedAt:new Date().toISOString()};if(editId!==null){x.id=editId;await write(x)}else{x.createdAt=new Date().toISOString();await write(x,true)}clearForm();$('status').textContent='บันทึกแล้ว';await refresh()};
+$('clear').onclick=clearForm;$('search').oninput=render;
+$('list').onclick=async e=>{let id=Number(e.target.dataset.edit||e.target.dataset.del);if(!id)return;let x=rows.find(r=>r.id===id);if(e.target.dataset.edit){editId=id;['name','phone','district','subdistrict','map'].forEach(k=>$(k).value=x[k]||'');$('heading').textContent='แก้ไขข้อมูลลูกค้า';$('save').textContent='บันทึกการแก้ไข';window.scrollTo({top:0,behavior:'smooth'})}else if(confirm('ลบข้อมูลลูกค้ารายนี้?')){await del(id);await refresh()}};
+$('backup').onclick=()=>{let b=new Blob([JSON.stringify({app:'S.Ratchasi Customer Book',customers:rows},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='S-Ratchasi-customers-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
+$('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text()),a=Array.isArray(j)?j:j.customers;if(!Array.isArray(a))throw Error('ไฟล์ไม่ถูกต้อง');if(!confirm('นำเข้า '+a.length+' รายการ? ข้อมูลเดิมจะยังอยู่'))return;for(let x of a)if(x.name)await write({name:String(x.name),phone:String(x.phone||''),district:String(x.district||''),subdistrict:String(x.subdistrict||''),map:String(x.map||''),updatedAt:new Date().toISOString()},true);await refresh();alert('กู้คืนข้อมูลเรียบร้อย')}catch(err){alert('อ่านไฟล์ไม่ได้: '+err.message)}finally{e.target.value=''}};
+(async()=>{try{db=await openDB();await refresh()}catch(e){$('count').textContent='เปิดฐานข้อมูลไม่ได้ กรุณาเปิดผ่าน Safari/Chrome ที่รองรับ'}})();
+</script></body></html>
